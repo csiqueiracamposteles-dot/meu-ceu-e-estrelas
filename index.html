@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#090d24">
+<title>Operation Love.exe</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+:root{--pink:#ff5bbd;--cyan:#6de7ff;--ink:#090d24;--panel:#111a3a;--cream:#fff0d9}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at top,#20235a 0,#090d24 62%);color:#fff;font-family:'VT323',monospace}
+body{display:flex;align-items:center;justify-content:center;padding:14px;min-height:100svh}
+.app{width:min(100%,900px);margin:auto}
+.brand{text-align:center;margin-bottom:12px}
+.brand h1{font:clamp(18px,4vw,30px)/1.5 'Press Start 2P',monospace;color:var(--pink);text-shadow:3px 3px #6b2c95;margin:0}
+.brand p{font-size:22px;color:#cbd5ff;margin:6px 0 0}
+.frame{background:#0d1430;border:4px solid #899bcf;box-shadow:0 0 0 4px #252c61,0 12px 35px #0009;padding:10px;border-radius:5px}
+.screen{display:none}.screen.active{display:block}
+.card{background:linear-gradient(145deg,#151e43,#0c122c);border:2px solid #8295ca;padding:clamp(16px,4vw,28px);text-align:center;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+h2{font:clamp(14px,3vw,20px)/1.8 'Press Start 2P',monospace;color:var(--cyan);margin:8px 0 18px}
+p{font-size:clamp(21px,4vw,28px);line-height:1.2;margin:8px 0}
+.pixel-heart{font-size:50px;filter:drop-shadow(0 0 10px #ff5bbd);animation:pulse 1s infinite alternate}
+@keyframes pulse{to{transform:scale(1.12)}}
+button{font-family:'Press Start 2P',monospace;font-size:11px;line-height:1.6;border:0;padding:14px 16px;background:var(--pink);color:#190d2b;box-shadow:4px 4px #9e2d91;cursor:pointer;margin:8px;touch-action:manipulation}
+button:active{transform:translate(2px,2px);box-shadow:2px 2px #9e2d91}
+button.secondary{background:#b5c8ff;box-shadow:4px 4px #5d65a5}
+.small{font-size:19px;color:#bfcaf5}
+canvas{display:block;width:100%;image-rendering:pixelated;background:#182653;border:2px solid #8ba0d8;touch-action:none}
+.hud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:22px;padding:8px 4px;color:#ffe7f5}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;user-select:none}
+.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,43px);gap:5px}
+.pad button{margin:0;padding:0;font-size:20px;min-width:0}
+.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}
+.action{min-width:90px;min-height:70px;border-radius:50%;font-size:12px}
+.note{font-size:18px;color:#c9d5ff;text-align:center;margin:8px 0 0}
+.letter{background:var(--cream);color:#2c2342;text-align:left;padding:clamp(18px,4vw,32px);border:4px solid #d7b58d;box-shadow:inset 0 0 0 3px #f8d9ae}
+.letter h2{color:#d52c8a;font-size:clamp(12px,2.6vw,17px)}
+.letter p{font-size:clamp(20px,4vw,26px);line-height:1.22}
+.signature{text-align:center;color:#d52c8a;font-size:27px;margin-top:16px}
+footer{text-align:center;color:#7787c2;font-size:17px;margin-top:14px}
+@media(min-width:700px){.controls{max-width:480px;margin:12px auto 0}.pad{grid-template-columns:repeat(3,55px);grid-template-rows:repeat(2,48px)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="brand"><h1>MEU CÉU & ESTRELAS.exe</h1><p>uma missão especial para Meu céu e estrelas ♡</p></header>
+  <main class="frame">
+    <section id="intro" class="screen active">
+      <div class="card">
+        <div class="pixel-heart">♥</div>
+        <h2>MISSÃO: CONQUISTAR O CORAÇÃO</h2>
+        <p>Olá, Meu céu e estrelas!</p>
+        <p>Existe uma aventura esperando por você.</p>
+        <p class="small">Colete os 8 corações e descubra a recompensa secreta.</p>
+        <button id="start">▶ INICIAR JOGO</button>
+        <p class="small">Feito especialmente para você, Meu céu e estrelas. ♥</p>
+      </div>
+    </section>
+    <section id="game" class="screen">
+      <div class="hud"><span id="levelLabel">FASE 1 — NOSSA AVENTURA</span><span>♥ <b id="count">0</b>/8</span></div>
+      <canvas id="gameCanvas" width="480" height="270" aria-label="Jogo de plataforma retrô"></canvas>
+      <div class="controls">
+        <div class="pad" aria-label="Controles de movimento">
+          <button class="up" data-key="up" aria-label="Pular">▲</button>
+          <button class="left" data-key="left" aria-label="Esquerda">◀</button>
+          <button class="down" data-key="down" aria-label="Abaixar">●</button>
+          <button class="right" data-key="right" aria-label="Direita">▶</button>
+        </div>
+        <button class="action" data-key="jump">PULAR<br>↟</button>
+      </div>
+      <p class="note">Computador: ← → e espaço para pular · Celular: use os botões</p>
+    </section>
+    <section id="letter" class="screen">
+      <div class="letter">
+        <h2>♥ MISSÃO CONCLUÍDA ♥</h2>
+        <p style="text-align:center; font-size:clamp(24px,5vw,34px);">Te amo de qualquer jeito e os seus defeitos nem são defeitos s2</p>
+      </div>
+      <div style="text-align:center;margin-top:14px"><button id="again">↻ JOGAR NOVAMENTE</button></div>
+    </section>
+  </main>
+  <footer>PLAYER 1: MEU CÉU E ESTRELAS &nbsp; ♥ &nbsp; PLAYER 2: MEU CORAÇÃO</footer>
+</div>
+<script>
+(() => {
+const screens = ['intro','game','letter'];
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+const W=480,H=270, ground=224;
+let player, hearts, collected, cameraX, frame, running, keys={}, last=0;
+const platforms=[
+ {x:0,y:224,w:140,h:46},{x:165,y:202,w:82,h:68},{x:270,y:180,w:74,h:90},
+ {x:370,y:208,w:110,h:62},{x:505,y:184,w:80,h:86},{x:615,y:158,w:80,h:112},
+ {x:730,y:205,w:95,h:65},{x:855,y:178,w:90,h:92},{x:975,y:224,w:170,h:46}
+];
+function show(id){screens.forEach(s=>document.getElementById(s).classList.toggle('active',s===id));}
+function reset(){
+ player={x:25,y:170,vx:0,vy:0,w:16,h:23,onGround:false,face:1};
+ hearts=[{x:85,y:193},{x:196,y:170},{x:300,y:148},{x:405,y:175},{x:540,y:152},{x:650,y:126},{x:765,y:173},{x:1035,y:192}];
+ collected=0;cameraX=0;frame=0;running=true;
+ document.getElementById('count').textContent='0';
+}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+function drawHeart(x,y,size=8){
+ const s=size/4;
+ rect(x+s,y,s,s,'#ff3e91');rect(x+3*s,y,s,s,'#ff3e91');rect(x,y+s,s,s,'#ff3e91');rect(x+2*s,y+s,2*s,s,'#ff3e91');rect(x+4*s,y+s,s,s,'#ff3e91');rect(x+s,y+2*s,4*s,s,'#ff3e91');rect(x+2*s,y+3*s,2*s,s,'#ff3e91');
+}
+function draw(){
+ // pixel-art twilight sky
+ rect(0,0,W,H,'#17204c');
+ for(let i=0;i<52;i++){let sx=(i*83-cameraX*.15)%W;if(sx<0)sx+=W;let sy=(i*37)%130;rect(sx,sy,2,2,i%3?'#c7dcff':'#ffb8e5')}
+ // moon
+ rect(393,24,24,24,'#ffedb5');rect(399,18,24,24,'#ffedb5');rect(407,22,12,15,'#17204c');
+ // distant skyline
+ for(let i=0;i<15;i++){let bx=((i*51-cameraX*.25)%560);if(bx< -35)bx+=560;let bh=30+(i*17)%65;rect(bx,ground-bh,28,bh,'#222b5b');for(let wy=ground-bh+8;wy<ground-5;wy+=12)for(let wx=bx+5;wx<bx+24;wx+=10)rect(wx,wy,3,4,'#f5a8d5')}
+ // platforms
+ platforms.forEach(p=>{let x=p.x-cameraX;if(x+p.w<0||x>W)return;rect(x,p.y,p.w,p.h,'#6a467f');rect(x,p.y,p.w,5,'#6de7ff');for(let tx=x+5;tx<x+p.w;tx+=16)rect(tx,p.y+10,7,3,'#a57cbd')});
+ // tiny flowers / sparkle
+ for(let i=0;i<10;i++){let x=(i*61-cameraX*.8)%W;if(x<0)x+=W;rect(x,ground-7,3,3,'#ff75c8')}
+ // hearts
+ hearts.forEach(h=>{if(!h.got){let x=h.x-cameraX; if(x>-12&&x<W+12){drawHeart(x,h.y,12);if(frame%30<15)rect(x+4,h.y-4,2,2,'#fff4fb')}}});
+ // player shadow
+ rect(player.x-cameraX+2,player.y+player.h,13,3,'#0a102b');
+ // character hair/head/body/legs in chunky pixels
+ let px=Math.round(player.x-cameraX), py=Math.round(player.y);
+ rect(px+4,py,9,7,'#3a2038');rect(px+2,py+3,13,6,'#5c332e');rect(px+5,py+4,7,6,'#f4b58c');
+ rect(px+10,py+6,2,2,'#17204c');rect(px+3,py+9,12,9,'#e94d98');rect(px+5,py+18,4,5,'#17204c');rect(px+11,py+18,4,5,'#17204c');
+ rect(px+(player.face===1?13:0),py+11,3,4,'#f4b58c');
+ // foreground edge
+ rect(0,ground+3,W,H-ground-3,'#10162e');
+}
+function update(dt){
+ if(!running)return;
+ const step=Math.min(dt/16.67,2);
+ const left=keys.left||keys.ArrowLeft||keys.a||keys.A;
+ const right=keys.right||keys.ArrowRight||keys.d||keys.D;
+ if(left){player.vx=-2.25;player.face=-1}else if(right){player.vx=2.25;player.face=1}else player.vx*=.72;
+ if((keys.jump||keys.up||keys[' ']||keys.ArrowUp||keys.w||keys.W)&&player.onGround){player.vy=-7.2;player.onGround=false}
+ player.x+=player.vx*step;player.y+=player.vy*step;player.vy+=.34*step;player.onGround=false;
+ platforms.forEach(p=>{
+   if(player.x+player.w>p.x&&player.x<p.x+p.w&&player.y+player.h>=p.y&&player.y+player.h<=p.y+15&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.onGround=true}
+ });
+ if(player.y>H+40){player.x=Math.max(0,player.x-55);player.y=150;player.vy=0}
+ player.x=Math.max(0,Math.min(1110-player.w,player.x));
+ hearts.forEach(h=>{if(!h.got&&Math.abs((player.x+player.w/2)-h.x)<17&&Math.abs((player.y+player.h/2)-h.y)<22){h.got=true;collected++;document.getElementById('count').textContent=collected}});
+ cameraX=Math.max(0,Math.min(1110-W,player.x-130));
+ frame++;
+ if(collected===hearts.length){running=false;setTimeout(()=>show('letter'),450)}
+}
+function loop(t){if(!last)last=t;const dt=t-last;last=t;update(dt);if(document.getElementById('game').classList.contains('active'))draw();requestAnimationFrame(loop)}
+document.getElementById('start').addEventListener('click',()=>{reset();show('game')});
+document.getElementById('again').addEventListener('click',()=>{reset();show('game')});
+window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();keys[e.key]=true});
+window.addEventListener('keyup',e=>{keys[e.key]=false});
+document.querySelectorAll('[data-key]').forEach(btn=>{
+ const k=btn.dataset.key;
+ const down=e=>{e.preventDefault();keys[k]=true;if(k==='jump')keys.jump=true};
+ const up=e=>{e.preventDefault();keys[k]=false};
+ btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointerleave',up);btn.addEventListener('pointercancel',up);
+});
+reset();show('intro');requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
